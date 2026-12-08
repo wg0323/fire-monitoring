@@ -16,7 +16,13 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>fm-parent</name>
-    <description>纯 BOM：只做版本管理，不做模块聚合</description>
+    <description>fire-monitoring 后端唯一 parent：版本管理 + 模块聚合</description>
+
+    <modules>
+        <module>fm-common</module>
+        <module>fm-framework</module>
+        <module>fm-server</module>
+    </modules>
 
     <properties>
         <java.version>1.8</java.version>
@@ -28,6 +34,7 @@
         <mysql.version>8.0.33</mysql.version>
         <sa-token.version>1.37.0</sa-token.version>
         <minio.version>8.5.7</minio.version>
+        <knife4j.version>4.5.0</knife4j.version>
     </properties>
 
     <dependencyManagement>
@@ -38,9 +45,19 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.fm</groupId>
+                <artifactId>fm-framework</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-boot-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.mysql</groupId>

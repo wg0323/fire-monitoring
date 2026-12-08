@@ -1,12 +1,9 @@
 # 白名单：只有下列顶层路径进入 git，其余一律不入库
 /*
-!/fm-api/
-!/fm-common/
-!/fm-dh-wt2ga/
 !/fm-parent/
-!/web-admin/
-!/web-miniapp/
-!/pom.xml
+!/fm-acquisition-dh-wt2ga/
+!/fm-admin/
+!/fm-miniapp/
 !/README.md
 !/assets/
 !.gitignore
@@ -39,5 +36,5 @@ Thumbs.db
 .env.local
 .env.*.local
 application-local.yml
-web-miniapp/project.private.config.json
+fm-miniapp/project.private.config.json
 uploads/

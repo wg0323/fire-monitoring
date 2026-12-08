@@ -6,7 +6,7 @@
 
 平台按运营中心（租户）与商户两级组织数据。平台管理员维护平台级资源，租户管理员、值守、外勤在后台处理报警、工单、隐患与巡查，商户通过微信小程序查看报警、上报随手拍隐患、跟踪处置进度。服务端按 `tenant_id` 隔离数据，商户的数据范围强制收窄到本商户，角色与数据范围见「权限模型」。
 
-设备侧由独立采集器 `fm-dh-wt2ga` 接收 CTWing 推送，经 RabbitMQ 汇入业务后端 `fm-api`，采集器不写业务库。后端把上行报文转成报警记录，后续走核警（含电话核警）、派单、工单、故障定时转隐患的处置流程，报警与隐患各留一条处置时间线。管理后台 `web-admin` 承载后台页面与四张数据大屏，移动端是 `web-miniapp` 微信小程序；图片存 MinIO，通知覆盖站内信、微信订阅消息、短信与七陌外呼。
+设备侧由独立采集器 `fm-acquisition-dh-wt2ga` 接收 CTWing 推送，经 RabbitMQ 汇入业务后端 `fm-server`，采集器不写业务库。后端把上行报文转成报警记录，后续走核警（含电话核警）、派单、工单、故障定时转隐患的处置流程，报警与隐患各留一条处置时间线。管理后台 `fm-admin` 承载后台页面与四张数据大屏，移动端是 `fm-miniapp` 微信小程序；图片存 MinIO，通知覆盖站内信、微信订阅消息、短信与七陌外呼。
 
 ### 核心功能
 
@@ -15,7 +15,7 @@
 - [x] 隐患与巡查：随手拍上报、指派、整改、审核，按工作区编排的巡查计划
 - [x] 档案与统计：水/电电子档案、统计分析、安全报告、四张数据大屏
 - [x] 权限与通知：多租户角色/菜单/工作区隔离，站内信、微信订阅消息、短信、电话外呼
-- [ ] 其余 8 个采集器接入：当前只完成 `fm-dh-wt2ga`，见「进度」
+- [ ] 其余 8 个采集器接入：当前只完成 `fm-acquisition-dh-wt2ga`，见「进度」
 
 ## 技术栈
 
@@ -28,8 +28,8 @@
 | 缓存 | Redis 6.2 |
 | 消息 | RabbitMQ 3.8 |
 | 认证 | Sa-Token 1.37 |
-| 前端 | Vue 3 + TypeScript + Vite 5 + Element Plus（web-admin） |
-| 小程序 | 微信原生小程序 + TypeScript + Vant Weapp（web-miniapp） |
+| 前端 | Vue 3 + TypeScript + Vite 5 + Element Plus（fm-admin） |
+| 小程序 | 微信原生小程序 + TypeScript + Vant Weapp（fm-miniapp） |
 
 ## 界面预览
 
@@ -68,19 +68,40 @@
 ## 工程结构
 
 ```text
-fire-monitoring/                 仓库根（聚合构建入口）
-├── fm-parent/                   纯 BOM：版本管理（无 modules）
-├── fm-common/                   公共依赖：统一返回、异常、常量、工具
-├── fm-api/                      业务单体：system/device/alarm/danger/inspection/workorder/notify/stat
-├── fm-dh-wt2ga/                 采集器：DH-HY-WT2GA 感温探测器（CTWing 推送 → MQ，不写库）
-├── web-admin/                   前端应用：管理后台（Vue 3 + Vite + Element Plus）
-├── web-miniapp/                 小程序（微信原生 + TypeScript + Vant Weapp）
+fire-monitoring/                 仓库根（不是 Maven 工程）
+├── fm-parent/                   后端唯一 parent：版本管理 + 聚合 common/framework/server
+│   ├── fm-common/               响应体、业务异常、常量、工具
+│   ├── fm-framework/            安全、MyBatis-Plus、Redis、Web 全局配置、租户上下文、全局异常
+│   └── fm-server/               启动类 FmApplication + 业务模块
+├── fm-acquisition-dh-wt2ga/     采集器：DH-HY-WT2GA 感温探测器（独立工程，parent 指向 fm-parent）
+├── fm-admin/                    管理后台（Vue 3 + Vite + Element Plus）
+├── fm-miniapp/                  小程序（微信原生 + TypeScript + Vant Weapp）
 ├── assets/                      README 界面截图（WebP）
 ├── deploy/                      部署与种子数据
 └── scripts/                     构建与启动脚本
 ```
 
-构建入口为根目录 `pom.xml`（聚合 `fm-parent` / `fm-common` / `fm-api` / `fm-dh-wt2ga`）。
+后端构建入口为 `fm-parent/pom.xml`，采集器构建入口为 `fm-acquisition-dh-wt2ga/pom.xml`。
+
+### 业务模块（`fm-server` 内，按业务域分包）
+
+| 模块 | 职责 |
+| --- | --- |
+| `system` | 账户、组织、部门、角色、菜单、工作区、登录日志 |
+| `device` | 商户、楼宇、楼层、设备、实时快照、导入导出、注册表同步 |
+| `dict` | 字典表（行政区划、报警类型、隐患类型、设备厂商/类型、商户类型） |
+| `file` | 图片上传（MinIO）与文件校验 |
+| `alarm` | 报警收口、核警、派单、下行指令与 MQ 监听、定时任务 |
+| `danger` | 隐患上报、指派、整改、审核 |
+| `inspection` | 巡查计划与结果 |
+| `workorder` | 工单受理与完成 |
+| `monitor` | 水/电实时监测、电子档案、数据大屏 |
+| `statistic` | 统计分析与首页概览 |
+| `notification` | 站内信、微信订阅消息、短信、电话外呼 |
+| `report` | 安全报告 |
+| `miniapp` | 小程序端接口入口 |
+
+模块内固定分层：`controller / service / service.impl / mapper / entity / dto / vo / converter`，模块专属 `constant / util`；扩展子包 `mq`（消息监听与拓扑）、`job`（定时任务）、`event`（领域事件）、`config`（模块专属配置）、`seed`（演示数据）、`support`（模块内支撑类）。
 
 ## 快速启动
 
@@ -93,17 +114,17 @@ docker compose -f deploy/docker-compose.yml up -d
 # 2. 后端（当前新模型库为 fm_p1）
 set MYSQL_DATABASE=fm_p1
 scripts\build-jdk8.bat
-java -jar fm-api/target/fm-api-1.0.0-SNAPSHOT.jar
+java -jar fm-parent/fm-server/target/fm-server-1.0.0-SNAPSHOT.jar
 
 # 3. 前端（首次需先 pnpm install）
-cd web-admin
+cd fm-admin
 npx --yes pnpm@8.15.9 install
 npx --yes pnpm@8.15.9 dev            # 后台 http://localhost:5174
 
 # 4. 小程序（微信原生）
-cd web-miniapp
+cd fm-miniapp
 npm install
-# 微信开发者工具导入 web-miniapp 根目录，工具内“构建 npm”后预览
+# 微信开发者工具导入 fm-miniapp 根目录，工具内“构建 npm”后预览
 ```
 
 配置项均带开发默认值，可用环境变量覆盖：
@@ -128,7 +149,7 @@ npm install
 
 ```bash
 set JAVA_HOME=C:\Java\jdk1.8.0_431
-mvn -B test -pl fm-api -am
+mvn -B -f fm-parent/pom.xml test -Dmaven.test.skip=false
 ```
 
 覆盖：MQ 上行消息分流与幂等、设备实时快照入库、设备在线状态计算。
@@ -169,4 +190,4 @@ mvn -B test -pl fm-api -am
 | P3 隐患/巡检/随手拍 | 完成：隐患来源/指派/整改/审核、巡检计划按工作区、随手拍、站内消息 |
 | P4 商户/设备/档案/大屏 | 完成：商户/楼宇/平面图布点、设备导入导出/详情、水/电档案、4 个大屏 |
 | P5 统计/报告/收尾 | 进行中：6 个统计页、外呼配置、核警/工单照片、安全报告“建设中”已完成；剩余视觉/真机验收、V2 迁移与一键启动固化 |
-| 设备采集 | 进行中：`fm-dh-wt2ga` 已完成上行链路与真实报文回放入库验证；其余 8 个采集器未开工 |
+| 设备采集 | 进行中：`fm-acquisition-dh-wt2ga` 已完成上行链路与真实报文回放入库验证；其余 8 个采集器未开工 |
