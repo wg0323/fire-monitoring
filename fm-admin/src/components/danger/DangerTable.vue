@@ -186,6 +186,7 @@
               :key="pic"
               :src="pic"
               :preview-src-list="detailPics"
+              preview-teleported
               fit="cover"
               class="detail-pic"
               alt="隐患现场照片"
@@ -225,6 +226,7 @@
               :key="pic"
               :src="pic"
               :preview-src-list="lastDealPics"
+              preview-teleported
               fit="cover"
               class="detail-pic"
               alt="整改照片"

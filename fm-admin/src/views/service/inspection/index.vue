@@ -247,6 +247,7 @@
           :key="pic"
           :src="pic"
           :preview-src-list="resultPics"
+          preview-teleported
           fit="cover"
           class="detail-pic"
           alt="巡查照片"

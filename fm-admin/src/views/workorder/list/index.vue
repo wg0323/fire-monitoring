@@ -100,6 +100,7 @@
               :key="pic"
               :src="pic"
               :preview-src-list="finishPics"
+              preview-teleported
               fit="cover"
               class="finish-pic"
               alt="工单完成照片"

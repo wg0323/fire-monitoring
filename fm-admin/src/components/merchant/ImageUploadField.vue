@@ -6,6 +6,7 @@
       fit="cover"
       class="image-field__preview"
       :preview-src-list="[modelValue]"
+      preview-teleported
       alt="已上传图片"
     />
     <el-upload

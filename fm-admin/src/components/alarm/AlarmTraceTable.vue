@@ -56,6 +56,7 @@
             v-if="row.snapshotUrl"
             :src="row.snapshotUrl"
             :preview-src-list="[row.snapshotUrl]"
+            preview-teleported
             fit="cover"
             class="snapshot"
             alt="报警抓拍图"

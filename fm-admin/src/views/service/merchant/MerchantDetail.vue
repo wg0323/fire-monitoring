@@ -75,6 +75,7 @@
               :key="photo"
               :src="photo"
               :preview-src-list="photos"
+              preview-teleported
               fit="cover"
               class="detail-pic"
               alt="商户照片"
